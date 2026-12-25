@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HzFlow</string>
+    <string name="tile_label">HzFlow Auto</string>
+    <string name="search_hint">Search apps or package…</string>
+    <string name="filter_all">All</string>
+    <string name="filter_custom">Custom</string>
+    <string name="filter_games">Games</string>
+    <string name="filter_user">User</string>
+    <string name="filter_system">System</string>
+    <string name="notif_channel_name">HzFlow Auto Monitor</string>
+    <string name="notif_channel_desc">Shows when automatic per-app refresh rate switching is active.</string>
+    <string name="adb_command">adb shell pm grant com.hzflow.coloros android.permission.WRITE_SECURE_SETTINGS</string>
+</resources>

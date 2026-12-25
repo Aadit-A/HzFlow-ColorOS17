@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer smooth refresh arc -->
+    <path
+        android:pathData="M34,54 A20,20 0 1,1 54,74"
+        android:strokeWidth="4.5"
+        android:strokeColor="#FF38BDF8"
+        android:strokeLineCap="round" />
+    <!-- Secondary inner wave -->
+    <path
+        android:pathData="M29,56 C37,43 44,65 53,51 C61,39 68,61 79,48"
+        android:strokeWidth="5.2"
+        android:strokeColor="#FFF1F5F9"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- High-Hz pulse dot -->
+    <path
+        android:fillColor="#FF10B981"
+        android:pathData="M79,48 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" />
+    <!-- Crisp lightning tick -->
+    <path
+        android:fillColor="#FF38BDF8"
+        android:pathData="M56,28 L49,40 L55,40 L52,48 L61,35 L55,35 Z" />
+</vector>

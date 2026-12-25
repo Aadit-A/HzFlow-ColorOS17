@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HzFlow</string>
+    <string name="service_label">HzFlow · Per-App Refresh Rate</string>
+    <string name="service_description">Detects only which app window is active so HzFlow can switch display refresh rate automatically and restore it immediately when you exit or minimize. Zero screen content is ever read.</string>
+    <string name="tile_label">HzFlow Auto</string>
+    <string name="search_hint">Search apps or package…</string>
+    <string name="filter_all">All</string>
+    <string name="filter_custom">Custom</string>
+    <string name="filter_games">Games</string>
+    <string name="filter_user">User</string>
+    <string name="filter_system">System</string>
+    <string name="adb_command">adb shell pm grant com.hzflow.coloros android.permission.WRITE_SECURE_SETTINGS</string>
+</resources>
