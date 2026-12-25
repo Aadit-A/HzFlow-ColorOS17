@@ -7,9 +7,9 @@ Open a configured app and your refresh rate switches automatically — even if C
 > **Tested Device & Firmware**
 > - **Realme GT 6T (India)** — **ColorOS `17.0.1.200`**
 > - Verified working seamlessly with Usage Access granted and unrestricted background activity enabled.
-> - Other OPPO, OnePlus, and Realme devices running ColorOS 16 / 17 may also work, but have not been tested directly by the author.
+> - Other OPPO, OnePlus, and Realme devices running ColorOS 16 / 17 may also work, but have not been tested directly.
 
-This single repository includes **two editions** of HzFlow (both ready-to-install APKs inside `releases/` and full source code in separate folders) so you can choose whichever fits your device and preferences best.
+This single repository includes **two editions** of HzFlow (full source code in separate folders and both ready-to-install APKs on [GitHub Releases](https://github.com/Aadit-A/HzFlow-ColorOS17/releases)) so you can choose whichever fits your device and preferences best.
 
 ---
 
@@ -17,7 +17,7 @@ This single repository includes **two editions** of HzFlow (both ready-to-instal
 
 | Feature | **`v1.1.0` — Usage Access Edition** *(Recommended)* | **`v1.0.0` — Accessibility Edition** |
 | --- | --- | --- |
-| **APK file** | `releases/HzFlow-v1.1.0-UsageAccess.apk` (`66 KB`) | `releases/HzFlow-v1.0.0-Accessibility.apk` (`67 KB`) |
+| **APK file** | [`HzFlow-v1.1.0-UsageAccess.apk`](https://github.com/Aadit-A/HzFlow-ColorOS17/releases/download/v1.1.0/HzFlow-v1.1.0-UsageAccess.apk) (`66 KB`) | [`HzFlow-v1.0.0-Accessibility.apk`](https://github.com/Aadit-A/HzFlow-ColorOS17/releases/download/v1.0.0/HzFlow-v1.0.0-Accessibility.apk) (`67 KB`) |
 | **Source folder** | `v1.1.0-usage-access/` | `v1.0.0-accessibility/` |
 | **App detection method** | `UsageStatsManager` (`250 ms` check while screen is ON) | `AccessibilityService` (`TYPE_WINDOW_STATE_CHANGED`, event-driven) |
 | **Google Play Protect** | **Installs cleanly with Play Protect ON** | Hard-blocked by Play Protect Enhanced Fraud Protection in India & other regions (requires ADB install or temporarily toggling Play Protect) |
@@ -69,7 +69,7 @@ Both editions ignore active keyboards (IMEs) and permission dialogs so refresh r
 ## How to Install (Non-Technical Guide)
 
 ### Option A — Install `v1.1.0` Usage Access Edition *(Recommended)*
-1. Download **`HzFlow-v1.1.0-UsageAccess.apk`** from GitHub Releases (or `releases/` inside this repo).
+1. Download [**`HzFlow-v1.1.0-UsageAccess.apk`**](https://github.com/Aadit-A/HzFlow-ColorOS17/releases/download/v1.1.0/HzFlow-v1.1.0-UsageAccess.apk) from the [`v1.1.0` GitHub Release](https://github.com/Aadit-A/HzFlow-ColorOS17/releases/tag/v1.1.0).
 2. Tap the APK to install — **no need to turn off Google Play Protect**.
    *(If Play Protect shows a standard "Unrecognized app" prompt because it is a self-signed indie APK, tap **More details → Install anyway**. It will not trigger the "sensitive data" hard block.)*
 3. Open **HzFlow** → tap **Usage OFF** (or the gear icon).
@@ -78,7 +78,7 @@ Both editions ignore active keyboards (IMEs) and permission dialogs so refresh r
 6. *(Optional)* Long-press the quiet **HzFlow Active** notification → minimize/mute its notification channel if you want a cleaner status bar.
 
 ### Option B — Install `v1.0.0` Accessibility Edition
-1. Download **`HzFlow-v1.0.0-Accessibility.apk`** from GitHub Releases (or `releases/` inside this repo).
+1. Download [**`HzFlow-v1.0.0-Accessibility.apk`**](https://github.com/Aadit-A/HzFlow-ColorOS17/releases/download/v1.0.0/HzFlow-v1.0.0-Accessibility.apk) from the [`v1.0.0` GitHub Release](https://github.com/Aadit-A/HzFlow-ColorOS17/releases/tag/v1.0.0).
 2. Because it uses `BIND_ACCESSIBILITY_SERVICE`, **Google Play Protect Enhanced Fraud Protection** (India & other regions) will block installing it directly from a browser or file manager. To install it safely:
    - **Method 1 (No PC — Play Protect toggle):**
      1. Open **Google Play Store** → tap your **profile icon** (top right) → **Play Protect** → **gear icon** (top right).
@@ -256,10 +256,7 @@ No Gradle or Maven downloads required — both editions compile completely offli
 HzFlow-ColorOS17/
 ├── README.md                                  # Unified guide for both editions
 ├── LICENSE                                    # MIT License
-├── .gitignore                                 # Ignores build/ and *.keystore
-├── releases/
-│   ├── HzFlow-v1.1.0-UsageAccess.apk          # Prebuilt signed APK (Play Protect safe)
-│   └── HzFlow-v1.0.0-Accessibility.apk        # Prebuilt signed APK (event-driven)
+├── .gitignore                                 # Ignores build/, releases/, and *.keystore
 ├── v1.1.0-usage-access/                       # Standalone source for v1.1.0
 │   ├── AndroidManifest.xml
 │   ├── build.sh
