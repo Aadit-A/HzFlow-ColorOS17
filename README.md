@@ -11,6 +11,12 @@ Open a configured app and your refresh rate switches automatically — even if C
 
 This single repository includes **two editions** of HzFlow (full source code in separate folders and both ready-to-install APKs on [GitHub Releases](https://github.com/Aadit-A/HzFlow-ColorOS17/releases)) so you can choose whichever fits your device and preferences best.
 
+## Screenshots
+
+| App List | Settings Page |
+| :---: | :---: |
+| <img src="screenshots/app-list.jpg" alt="HzFlow App List" width="280" /> | <img src="screenshots/settings-page.jpg" alt="HzFlow Settings Page" width="280" /> |
+
 ---
 
 ## Which Edition Should I Choose?
@@ -257,6 +263,9 @@ HzFlow-ColorOS17/
 ├── README.md                                  # Unified guide for both editions
 ├── LICENSE                                    # MIT License
 ├── .gitignore                                 # Ignores build/, releases/, and *.keystore
+├── screenshots/
+│   ├── app-list.jpg                           # Main dashboard & per-app list screenshot
+│   └── settings-page.jpg                      # Setup & Diagnostics page screenshot
 ├── v1.1.0-usage-access/                       # Standalone source for v1.1.0
 │   ├── AndroidManifest.xml
 │   ├── build.sh
