@@ -1,6 +1,7 @@
 package com.hzflow.coloros;
 
 import android.app.Activity;
+import android.app.AppOpsManager;
 import android.app.Dialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -17,6 +18,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.os.Process;
 import android.provider.Settings;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -67,6 +69,7 @@ public class MainActivity extends Activity implements RuleStore.Listener {
     private int activeFilter = FILTER_ALL;
     private String searchQuery = "";
     private float density;
+    private Runnable activeDialogRefresh;
 
     private Switch swMaster;
     private TextView tvLiveHz;
@@ -211,6 +214,9 @@ public class MainActivity extends Activity implements RuleStore.Listener {
         }
         updateLiveHz();
         refreshStatusDashboard();
+        if (activeDialogRefresh != null) {
+            activeDialogRefresh.run();
+        }
         adapter.notifyDataSetChanged();
     }
 
@@ -547,6 +553,20 @@ public class MainActivity extends Activity implements RuleStore.Listener {
         }
     }
 
+    private int getRestrictedSettingsMode() {
+        if (Build.VERSION.SDK_INT < 33) return AppOpsManager.MODE_ALLOWED;
+        try {
+            AppOpsManager appOps = (AppOpsManager) getSystemService(Context.APP_OPS_SERVICE);
+            if (appOps == null) return -1;
+            return appOps.unsafeCheckOpNoThrow(
+                    "android:access_restricted_settings",
+                    Process.myUid(),
+                    getPackageName());
+        } catch (Throwable t) {
+            return -1;
+        }
+    }
+
     private void showSetupDialog() {
         Dialog dlg = new Dialog(this, R.style.SheetDialogTheme);
         dlg.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -554,6 +574,8 @@ public class MainActivity extends Activity implements RuleStore.Listener {
         configureSheetWindow(dlg);
 
         TextView tvSvc = dlg.findViewById(R.id.tvSetupServiceState);
+        TextView tvRestricted = dlg.findViewById(R.id.tvSetupRestrictedState);
+        TextView tvRestrictedAdb = dlg.findViewById(R.id.tvRestrictedAdbCmd);
         TextView tvPerm = dlg.findViewById(R.id.tvSetupPermState);
         TextView tvDiag = dlg.findViewById(R.id.tvDiagnostics);
         TextView tvAdb = dlg.findViewById(R.id.tvAdbCmd);
@@ -564,6 +586,21 @@ public class MainActivity extends Activity implements RuleStore.Listener {
             tvSvc.setText(usageOk ? (svcOk ? "ACTIVE" : "GRANTED") : "OFF");
             tvSvc.setTextColor(getColor(usageOk ? R.color.status_ok : R.color.status_warn));
 
+            int rm = getRestrictedSettingsMode();
+            if (usageOk || rm == AppOpsManager.MODE_ALLOWED) {
+                tvRestricted.setText("ALLOWED");
+                tvRestricted.setTextColor(getColor(R.color.status_ok));
+            } else if (rm == AppOpsManager.MODE_IGNORED) {
+                tvRestricted.setText("BLOCKED · USE ⋮");
+                tvRestricted.setTextColor(getColor(R.color.status_warn));
+            } else if (rm == AppOpsManager.MODE_ERRORED || rm == AppOpsManager.MODE_DEFAULT) {
+                tvRestricted.setText("TAP STEP 1 FIRST");
+                tvRestricted.setTextColor(getColor(R.color.status_warn));
+            } else {
+                tvRestricted.setText("CHECK APP INFO");
+                tvRestricted.setTextColor(getColor(R.color.text_secondary));
+            }
+
             boolean secOk = controller.canWriteSecureSettings();
             boolean sysOk = controller.canWriteSystemSettings();
             tvPerm.setText(secOk ? "SECURE OK" : (sysOk ? "SYSTEM ONLY" : "NEEDED"));
@@ -572,6 +609,12 @@ public class MainActivity extends Activity implements RuleStore.Listener {
             tvDiag.setText(buildFullDiagnostics());
         };
         refreshDialog.run();
+        activeDialogRefresh = refreshDialog;
+        dlg.setOnDismissListener(d -> {
+            if (activeDialogRefresh == refreshDialog) {
+                activeDialogRefresh = null;
+            }
+        });
 
         dlg.findViewById(R.id.btnSetupClose).setOnClickListener(v -> dlg.dismiss());
 
@@ -581,6 +624,22 @@ public class MainActivity extends Activity implements RuleStore.Listener {
             } catch (Throwable t) {
                 Toast.makeText(this, "Could not open Usage Access settings", Toast.LENGTH_SHORT).show();
             }
+        });
+
+        dlg.findViewById(R.id.btnOpenAppInfo).setOnClickListener(v -> {
+            try {
+                Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                i.setData(Uri.fromParts("package", getPackageName(), null));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+            } catch (Throwable t) {
+                Toast.makeText(this, "Could not open App Info", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        dlg.findViewById(R.id.btnCopyRestrictedAdb).setOnClickListener(v -> {
+            copyToClipboard("HzFlow Unlock Restricted Settings", tvRestrictedAdb.getText().toString());
+            Toast.makeText(this, "Unlock ADB command copied", Toast.LENGTH_SHORT).show();
         });
 
         dlg.findViewById(R.id.btnCopyAdb).setOnClickListener(v -> {
