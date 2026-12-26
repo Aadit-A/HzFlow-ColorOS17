@@ -11,4 +11,5 @@
     <string name="filter_user">User</string>
     <string name="filter_system">System</string>
     <string name="adb_command">adb shell pm grant com.hzflow.coloros android.permission.WRITE_SECURE_SETTINGS</string>
+    <string name="restricted_adb_command">adb shell appops set com.hzflow.coloros ACCESS_RESTRICTED_SETTINGS allow</string>
 </resources>

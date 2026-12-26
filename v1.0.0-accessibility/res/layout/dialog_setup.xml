@@ -44,48 +44,11 @@
             android:textColor="@color/text_muted"
             android:textSize="12sp" />
 
-        <!-- Step 1: Restricted Settings -->
+        <!-- Step 1: Trigger & Enable Accessibility Service (MUST happen first on Android 13-17 so the ⋮ menu appears in App Info) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:background="@drawable/bg_code"
-            android:orientation="vertical"
-            android:padding="12dp">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="1 · Allow Restricted Settings (Sideloaded APK)"
-                android:textColor="@color/text_primary"
-                android:textSize="13sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:text="On ColorOS 17, open App Info → ⋮ (top right) → Allow restricted settings before turning on Accessibility."
-                android:textColor="@color/text_secondary"
-                android:textSize="11sp" />
-
-            <Button
-                android:id="@+id/btnOpenAppInfo"
-                android:layout_width="match_parent"
-                android:layout_height="38dp"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/bg_secondary_btn"
-                android:text="Open HzFlow App Info"
-                android:textAllCaps="false"
-                android:textColor="@color/text_primary"
-                android:textSize="12sp" />
-        </LinearLayout>
-
-        <!-- Step 2: Accessibility Service -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
             android:background="@drawable/bg_code"
             android:orientation="vertical"
             android:padding="12dp">
@@ -100,7 +63,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="2 · Auto-Switch Service"
+                    android:text="1 · Auto-Switch Service"
                     android:textColor="@color/text_primary"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -119,7 +82,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
-                android:text="Zero polling, canRetrieveWindowContent=false. Detects app open/exit instantaneously to switch &amp; restore Hz."
+                android:text="Open Accessibility Settings and tap HzFlow · Per-App Refresh Rate once FIRST. If ColorOS shows &quot;Restricted setting&quot;, tap OK (this unlocks the ⋮ menu in App Info), then do Step 2 and return here."
                 android:textColor="@color/text_secondary"
                 android:textSize="11sp" />
 
@@ -134,6 +97,91 @@
                 android:textColor="#FF05131F"
                 android:textSize="12sp"
                 android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Step 2: Allow Restricted Settings (only shown in App Info AFTER Step 1 triggers the block popup) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_code"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="2 · Allow Restricted Settings"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvSetupRestrictedState"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="CHECK"
+                    android:textColor="@color/status_warn"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:text="Android 13–17 hides ⋮ → Allow restricted settings until Step 1 triggers the block popup. After that, open App Info → ⋮ (top right) → Allow restricted settings. If ⋮ is still missing, Force Stop → Clear cache or run the ADB unlock command below."
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/tvRestrictedAdbCmd"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="#FF121824"
+                android:fontFamily="monospace"
+                android:padding="9dp"
+                android:text="@string/restricted_adb_command"
+                android:textColor="@color/accent"
+                android:textSize="10.5sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnOpenAppInfo"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_secondary_btn"
+                    android:text="Open HzFlow App Info"
+                    android:textAllCaps="false"
+                    android:textColor="@color/text_primary"
+                    android:textSize="12sp" />
+
+                <Button
+                    android:id="@+id/btnCopyRestrictedAdb"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_secondary_btn"
+                    android:text="Copy Unlock Cmd"
+                    android:textAllCaps="false"
+                    android:textColor="@color/text_primary"
+                    android:textSize="12sp" />
+            </LinearLayout>
         </LinearLayout>
 
         <!-- Step 3: Permissions (WRITE_SETTINGS + WRITE_SECURE_SETTINGS) -->
