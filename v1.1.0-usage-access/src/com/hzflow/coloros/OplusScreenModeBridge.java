@@ -223,6 +223,14 @@ public class OplusScreenModeBridge {
         pinnedPackages.remove(packageName);
     }
 
+    public synchronized void clearIfPinned(String packageName) {
+        if (packageName == null || !pinnedPackages.contains(packageName)) return;
+        probeIfNeeded();
+        if (rawBinder == null) return;
+        invokeGameRate(packageName, 0);
+        pinnedPackages.remove(packageName);
+    }
+
     private boolean invokeTokenVote(boolean open, int rateId) {
         if (proxyInterface != null && tokenMethod != null) {
             try {

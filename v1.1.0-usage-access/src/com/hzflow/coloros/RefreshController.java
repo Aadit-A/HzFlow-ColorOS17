@@ -73,8 +73,25 @@ public class RefreshController {
      * Switches display refresh rate for the given foreground app rule.
      */
     public synchronized boolean applyForPackage(String packageName, RuleStore.AppRule rule) {
+        return applyForPackage(packageName, rule, false, false);
+    }
+
+    /**
+     * Switches (or forcefully re-applies) display refresh rate for the given foreground app rule.
+     *
+     * @param forceReapply       Bypass the same-package short-circuit so ColorOS re-applies native
+     *                           and Settings overrides after a floating/ZoomWindow transition.
+     * @param keepPreviousNative Keep the previous app's native override pinned while it remains
+     *                           visible underneath a floating window (always cleared once it stops
+     *                           or on restoreDefault()).
+     */
+    public synchronized boolean applyForPackage(String packageName,
+                                                RuleStore.AppRule rule,
+                                                boolean forceReapply,
+                                                boolean keepPreviousNative) {
         if (packageName == null || rule == null || rule.hz <= 0) return false;
-        if (packageName.equals(currentOverridePkg) && rule.hz == currentOverrideHz) {
+        boolean sameTarget = packageName.equals(currentOverridePkg) && rule.hz == currentOverrideHz;
+        if (sameTarget && !forceReapply) {
             return true;
         }
 
@@ -86,8 +103,8 @@ public class RefreshController {
         // Snapshot true baseline ONLY if we aren't already overriding another app
         snapshotStore.captureIfNeeded(packageName, targetHz);
 
-        // If switching directly from another configured app, clear its native override first
-        if (currentOverridePkg != null && !currentOverridePkg.equals(packageName)) {
+        // If switching directly from another configured app that is no longer visible, clear its native override
+        if (!keepPreviousNative && currentOverridePkg != null && !currentOverridePkg.equals(packageName)) {
             oplusBridge.clearPackageOverride(currentOverridePkg);
         }
 
@@ -155,8 +172,16 @@ public class RefreshController {
         }
 
         lastChannel = String.join(" + ", channels);
-        log("SET " + shortPkg(packageName) + " -> " + targetHz + "Hz via " + lastChannel);
+        log((sameTarget ? "REAPPLY " : "SET ") + shortPkg(packageName) + " -> " + targetHz + "Hz via " + lastChannel);
         return true;
+    }
+
+    /**
+     * Releases a package's native override only if it was pinned and is not the active override.
+     */
+    public synchronized void clearPackageIfPinned(String packageName) {
+        if (packageName == null || packageName.equals(currentOverridePkg)) return;
+        oplusBridge.clearIfPinned(packageName);
     }
 
     /**

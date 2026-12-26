@@ -6,6 +6,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.PowerManager;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.inputmethod.InputMethodInfo;
@@ -20,13 +22,33 @@ import java.util.Set;
  * Only reacts to TYPE_WINDOW_STATE_CHANGED to detect app enter / exit / minimize instantaneously.
  */
 public class RefreshMonitorService extends AccessibilityService {
+    private static final long OVERLAY_RECOVER_DELAY_MS = 450L;
+
     private static volatile boolean running = false;
     private static volatile String lastForegroundPkg = null;
 
+    private final Handler handler = new Handler(Looper.getMainLooper());
     private final Set<String> imePackages = new HashSet<>();
     private final Set<String> ignoredTransientPackages = new HashSet<>();
     private long lastImeRefreshMs = 0L;
+    private boolean sawFloatingWindow = false;
+    private String pendingRecoverPkg = null;
     private BroadcastReceiver systemReceiver;
+
+    private final Runnable delayedRecoverTask = new Runnable() {
+        @Override
+        public void run() {
+            String targetPkg = pendingRecoverPkg;
+            pendingRecoverPkg = null;
+            if (!running || targetPkg == null || !targetPkg.equals(lastForegroundPkg)) return;
+            HzFlowApp app = HzFlowApp.get();
+            if (app == null || isPowerSaveOn() || !app.getRuleStore().isGlobalEnabled()) return;
+            RuleStore.AppRule rule = app.getRuleStore().getRule(targetPkg);
+            if (rule != null && rule.hz > 0) {
+                app.getController().applyForPackage(targetPkg, rule, true, false);
+            }
+        }
+    };
 
     public static boolean isRunning() {
         return running;
@@ -46,6 +68,8 @@ public class RefreshMonitorService extends AccessibilityService {
         ignoredTransientPackages.add("com.oplus.securitypermission");
         ignoredTransientPackages.add("com.coloros.safecenter");
         ignoredTransientPackages.add("com.android.intentresolver");
+        ignoredTransientPackages.add("com.coloros.smartsidebar");
+        ignoredTransientPackages.add("com.oplus.floatassistant");
 
         refreshImePackages();
         registerSystemReceiver();
@@ -88,8 +112,19 @@ public class RefreshMonitorService extends AccessibilityService {
         }
 
         if (pkg.equals(lastForegroundPkg)) {
+            // ColorOS ZoomWindow exit can reset oplusscreenmode before firing focus back to the base app.
+            if (sawFloatingWindow) {
+                sawFloatingWindow = false;
+                RuleStore.AppRule rule = rules.getRule(pkg);
+                if (rule != null && rule.hz > 0) {
+                    controller.applyForPackage(pkg, rule, true, false);
+                    scheduleDelayedRecover(pkg);
+                }
+            }
             return;
         }
+        cancelDelayedRecover();
+        sawFloatingWindow = false;
         lastForegroundPkg = pkg;
 
         RuleStore.AppRule rule = rules.getRule(pkg);
@@ -98,6 +133,17 @@ public class RefreshMonitorService extends AccessibilityService {
         } else {
             controller.restoreDefault("left to " + shortName(pkg));
         }
+    }
+
+    private void cancelDelayedRecover() {
+        pendingRecoverPkg = null;
+        handler.removeCallbacks(delayedRecoverTask);
+    }
+
+    private void scheduleDelayedRecover(String pkg) {
+        handler.removeCallbacks(delayedRecoverTask);
+        pendingRecoverPkg = pkg;
+        handler.postDelayed(delayedRecoverTask, OVERLAY_RECOVER_DELAY_MS);
     }
 
     private boolean shouldIgnorePackage(String pkg, AccessibilityEvent event) {
@@ -131,6 +177,20 @@ public class RefreshMonitorService extends AccessibilityService {
         if ("android".equals(pkg)) return true;
 
         if (!event.isFullScreen() && !isLauncherPackage(pkg)) {
+            // ColorOS Flexible/ZoomWindow floating apps emit non-fullscreen window events
+            // with normal activity class names. Keep the underlying fullscreen app's override
+            // active and mark recovery in case ColorOS resets oplusscreenmode when it closes.
+            if (lastForegroundPkg != null && !pkg.equals(lastForegroundPkg)) {
+                sawFloatingWindow = true;
+                HzFlowApp app = HzFlowApp.get();
+                if (app != null && app.getRuleStore().isGlobalEnabled() && !isPowerSaveOn()) {
+                    RuleStore.AppRule baseRule = app.getRuleStore().getRule(lastForegroundPkg);
+                    if (baseRule != null && baseRule.hz > 0) {
+                        scheduleDelayedRecover(lastForegroundPkg);
+                    }
+                }
+                return true;
+            }
             CharSequence cls = event.getClassName();
             String c = cls != null ? cls.toString().toLowerCase() : "";
             if (c.contains("dialog") || c.contains("popup") || c.contains("float")
@@ -180,10 +240,13 @@ public class RefreshMonitorService extends AccessibilityService {
                 String action = intent.getAction();
 
                 if (Intent.ACTION_SCREEN_OFF.equals(action)) {
+                    cancelDelayedRecover();
+                    sawFloatingWindow = false;
                     app.getController().restoreDefault("screen off");
                     lastForegroundPkg = null;
                 } else if (PowerManager.ACTION_POWER_SAVE_MODE_CHANGED.equals(action)) {
                     if (isPowerSaveOn()) {
+                        cancelDelayedRecover();
                         app.getController().restoreDefault("battery saver on");
                     }
                 }
@@ -215,6 +278,7 @@ public class RefreshMonitorService extends AccessibilityService {
     @Override
     public void onDestroy() {
         running = false;
+        cancelDelayedRecover();
         if (systemReceiver != null) {
             try {
                 unregisterReceiver(systemReceiver);

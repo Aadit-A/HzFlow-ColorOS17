@@ -21,9 +21,9 @@ This single repository includes **two editions** of HzFlow (full source code in 
 
 ## Which Edition Should I Choose?
 
-| Feature | **`v1.1.0` — Usage Access Edition** *(Recommended)* | **`v1.0.0` — Accessibility Edition** |
+| Feature | **`v1.1.1` — Usage Access Edition** *(Recommended)* | **`v1.0.1` — Accessibility Edition** |
 | --- | --- | --- |
-| **APK file** | [`HzFlow-v1.1.0-UsageAccess.apk`](https://github.com/Aadit-A/HzFlow-ColorOS17/releases/download/v1.1.0/HzFlow-v1.1.0-UsageAccess.apk) (`66 KB`) | [`HzFlow-v1.0.0-Accessibility.apk`](https://github.com/Aadit-A/HzFlow-ColorOS17/releases/download/v1.0.0/HzFlow-v1.0.0-Accessibility.apk) (`67 KB`) |
+| **APK file** | [`HzFlow-v1.1.1-UsageAccess.apk`](https://github.com/Aadit-A/HzFlow-ColorOS17/releases/download/v1.1.1/HzFlow-v1.1.1-UsageAccess.apk) (`~70 KB`) | [`HzFlow-v1.0.1-Accessibility.apk`](https://github.com/Aadit-A/HzFlow-ColorOS17/releases/download/v1.0.1/HzFlow-v1.0.1-Accessibility.apk) (`~66 KB`) |
 | **Source folder** | `v1.1.0-usage-access/` | `v1.0.0-accessibility/` |
 | **App detection method** | `UsageStatsManager` (`250 ms` check while screen is ON) | `AccessibilityService` (`TYPE_WINDOW_STATE_CHANGED`, event-driven) |
 | **Google Play Protect** | **Installs cleanly with Play Protect ON** | Hard-blocked by Play Protect Enhanced Fraud Protection in India & other regions (requires ADB install or temporarily toggling Play Protect) |
@@ -40,7 +40,11 @@ This single repository includes **two editions** of HzFlow (full source code in 
 > - **Stronger privacy boundary & fewer app warnings:** `PACKAGE_USAGE_STATS` only sees app launch/exit timestamps — unlike Accessibility, it never triggers warnings or blocks in Indian banking, UPI, or anti-cheat gaming apps.
 > - **Virtually the same battery life & speed:** Both have ~0% drain when the screen is off; `v1.0.0` is only worth picking if you specifically want **zero ongoing notification** and pure event-driven switching.
 
-> **Important:** Both editions share the **exact same package name (`com.hzflow.coloros`) and signing key**. Install **one** edition at a time (if you switch editions later, uninstall the other first if downgrading from `v1.1.0` to `v1.0.0`).
+> **Important:** Both editions share the **exact same package name (`com.hzflow.coloros`) and signing key**. Existing users can **update directly in-place** (install the newer APK over your current copy — your saved rules and permissions stay intact). `v1.1.1` uses `versionCode=4` and `v1.0.1` uses `versionCode=3` (uninstall first only if downgrading from Usage Access to Accessibility).
+
+> **What's New in `v1.1.1` / `v1.0.1`**
+> - Fixed refresh rate dropping back to the 60 Hz cap after closing a ColorOS / Realme UI **floating window (ZoomWindow)** over an overridden app (whether the floating app is unconfigured, 60 Hz, or 120 Hz).
+> - Added visible-activity tracking, exact `UsageEvents` timestamp deduplication, Smart Sidebar / Float Assistant ignore rules, preserved native pins for underlying visible apps, and single-shot post-animation recovery.
 
 ---
 
@@ -74,8 +78,8 @@ Both editions ignore active keyboards (IMEs) and permission dialogs so refresh r
 
 ## How to Install (Non-Technical Guide)
 
-### Option A — Install `v1.1.0` Usage Access Edition *(Recommended)*
-1. Download [**`HzFlow-v1.1.0-UsageAccess.apk`**](https://github.com/Aadit-A/HzFlow-ColorOS17/releases/download/v1.1.0/HzFlow-v1.1.0-UsageAccess.apk) from the [`v1.1.0` GitHub Release](https://github.com/Aadit-A/HzFlow-ColorOS17/releases/tag/v1.1.0).
+### Option A — Install `v1.1.1` Usage Access Edition *(Recommended)*
+1. Download [**`HzFlow-v1.1.1-UsageAccess.apk`**](https://github.com/Aadit-A/HzFlow-ColorOS17/releases/download/v1.1.1/HzFlow-v1.1.1-UsageAccess.apk) from the [`v1.1.1` GitHub Release](https://github.com/Aadit-A/HzFlow-ColorOS17/releases/tag/v1.1.1).
 2. Tap the APK to install — **no need to turn off Google Play Protect**.
    *(If Play Protect shows a standard "Unrecognized app" prompt because it is a self-signed indie APK, tap **More details → Install anyway**. It will not trigger the "sensitive data" hard block.)*
 3. Open **HzFlow** → tap **Usage OFF** (or the gear icon).
@@ -83,15 +87,15 @@ Both editions ignore active keyboards (IMEs) and permission dialogs so refresh r
 5. Tap **Keep Alive (Battery)** and allow **unrestricted background activity** so ColorOS doesn't stop the monitor.
 6. *(Optional)* Long-press the quiet **HzFlow Active** notification → minimize/mute its notification channel if you want a cleaner status bar.
 
-### Option B — Install `v1.0.0` Accessibility Edition
-1. Download [**`HzFlow-v1.0.0-Accessibility.apk`**](https://github.com/Aadit-A/HzFlow-ColorOS17/releases/download/v1.0.0/HzFlow-v1.0.0-Accessibility.apk) from the [`v1.0.0` GitHub Release](https://github.com/Aadit-A/HzFlow-ColorOS17/releases/tag/v1.0.0).
+### Option B — Install `v1.0.1` Accessibility Edition
+1. Download [**`HzFlow-v1.0.1-Accessibility.apk`**](https://github.com/Aadit-A/HzFlow-ColorOS17/releases/download/v1.0.1/HzFlow-v1.0.1-Accessibility.apk) from the [`v1.0.1` GitHub Release](https://github.com/Aadit-A/HzFlow-ColorOS17/releases/tag/v1.0.1).
 2. Because it uses `BIND_ACCESSIBILITY_SERVICE`, **Google Play Protect Enhanced Fraud Protection** (India & other regions) will block installing it directly from a browser or file manager. To install it safely:
    - **Method 1 (No PC — Play Protect toggle):**
      1. Open **Google Play Store** → tap your **profile icon** (top right) → **Play Protect** → **gear icon** (top right).
      2. Turn **OFF** **Scan apps with Play Protect**.
-     3. Tap **`HzFlow-v1.0.0-Accessibility.apk`** to install it.
+     3. Tap **`HzFlow-v1.0.1-Accessibility.apk`** to install it.
      4. Go back to **Play Protect** settings and immediately turn **Scan apps with Play Protect** back **ON** so your device stays protected.
-   - **Method 2 (Using a PC via ADB):** Run `adb install -r HzFlow-v1.0.0-Accessibility.apk` (no need to toggle Play Protect).
+   - **Method 2 (Using a PC via ADB):** Run `adb install -r HzFlow-v1.0.1-Accessibility.apk` (no need to toggle Play Protect).
 3. Open **HzFlow** → tap **Service OFF** (or the gear icon).
 4. Tap **Open HzFlow App Info** → tap **`⋮`** (top right corner) → **Allow restricted settings**.
 5. Go back to HzFlow → tap **Open Accessibility Settings** → enable **HzFlow · Per-App Refresh Rate**.
@@ -239,15 +243,15 @@ No Gradle or Maven downloads required — both editions compile completely offli
    ```bash
    export ANDROID_HOME=/path/to/android-sdk
 
-   # Build v1.1.0 (Usage Access Edition - Recommended)
+   # Build v1.1.1 (Usage Access Edition - Recommended)
    cd v1.1.0-usage-access && chmod +x build.sh && ./build.sh
 
-   # Build v1.0.0 (Accessibility Edition)
+   # Build v1.0.1 (Accessibility Edition)
    cd v1.0.0-accessibility && chmod +x build.sh && ./build.sh
    ```
 3. Outputs:
-   - `v1.1.0-usage-access/build/HzFlow-v1.1.0-UsageAccess.apk`
-   - `v1.0.0-accessibility/build/HzFlow-v1.0.0-Accessibility.apk`
+   - `v1.1.0-usage-access/build/HzFlow-v1.1.1-UsageAccess.apk`
+   - `v1.0.0-accessibility/build/HzFlow-v1.0.1-Accessibility.apk`
    - Both scripts automatically verify the APK signature (`apksigner verify`) and run `tests/RateCatalogTest.java` (22 assertions).
 4. **Custom Release Signing Key** *(recommended for your own GitHub releases — keep your keystore backed up safely and never commit it)*:
    ```bash
