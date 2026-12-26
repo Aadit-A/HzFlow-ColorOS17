@@ -626,17 +626,6 @@ public class MainActivity extends Activity implements RuleStore.Listener {
             }
         });
 
-        dlg.findViewById(R.id.btnOpenAppInfo).setOnClickListener(v -> {
-            try {
-                Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-                i.setData(Uri.fromParts("package", getPackageName(), null));
-                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                startActivity(i);
-            } catch (Throwable t) {
-                Toast.makeText(this, "Could not open App Info", Toast.LENGTH_SHORT).show();
-            }
-        });
-
         dlg.findViewById(R.id.btnCopyRestrictedAdb).setOnClickListener(v -> {
             copyToClipboard("HzFlow Unlock Restricted Settings", tvRestrictedAdb.getText().toString());
             Toast.makeText(this, "Unlock ADB command copied", Toast.LENGTH_SHORT).show();

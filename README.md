@@ -21,9 +21,9 @@ This single repository includes **two editions** of HzFlow (full source code in 
 
 ## Which Edition Should I Choose?
 
-| Feature | **`v1.1.2` — Usage Access Edition** *(Recommended)* | **`v1.0.2` — Accessibility Edition** |
+| Feature | **`v1.1.3` — Usage Access Edition** *(Recommended)* | **`v1.0.2` — Accessibility Edition** |
 | --- | --- | --- |
-| **APK file** | [`HzFlow-v1.1.2-UsageAccess.apk`](https://github.com/Aadit-A/HzFlow-ColorOS17/releases/download/v1.1.2/HzFlow-v1.1.2-UsageAccess.apk) (`~72 KB`) | [`HzFlow-v1.0.2-Accessibility.apk`](https://github.com/Aadit-A/HzFlow-ColorOS17/releases/download/v1.0.2/HzFlow-v1.0.2-Accessibility.apk) (`~70 KB`) |
+| **APK file** | [`HzFlow-v1.1.3-UsageAccess.apk`](https://github.com/Aadit-A/HzFlow-ColorOS17/releases/download/v1.1.3/HzFlow-v1.1.3-UsageAccess.apk) (`~71 KB`) | [`HzFlow-v1.0.2-Accessibility.apk`](https://github.com/Aadit-A/HzFlow-ColorOS17/releases/download/v1.0.2/HzFlow-v1.0.2-Accessibility.apk) (`~70 KB`) |
 | **Source folder** | `v1.1.0-usage-access/` | `v1.0.0-accessibility/` |
 | **App detection method** | `UsageStatsManager` (`250 ms` check while screen is ON) | `AccessibilityService` (`TYPE_WINDOW_STATE_CHANGED`, event-driven) |
 | **Google Play Protect** | **Installs cleanly with Play Protect ON** | Hard-blocked by Play Protect Enhanced Fraud Protection in India & other regions (requires ADB install or temporarily toggling Play Protect) |
@@ -40,10 +40,10 @@ This single repository includes **two editions** of HzFlow (full source code in 
 > - **Stronger privacy boundary & fewer app warnings:** `PACKAGE_USAGE_STATS` only sees app launch/exit timestamps — unlike Accessibility, it never triggers warnings or blocks in Indian banking, UPI, or anti-cheat gaming apps.
 > - **Virtually the same battery life & speed:** Both have ~0% drain when the screen is off; `v1.0.0` is only worth picking if you specifically want **zero ongoing notification** and pure event-driven switching.
 
-> **Important:** Both editions share the **exact same package name (`com.hzflow.coloros`) and signing key**. Existing users can **update directly in-place** (install the newer APK over your current copy — your saved rules and permissions stay intact). `v1.1.2` uses `versionCode=6` and `v1.0.2` uses `versionCode=5` (uninstall first only if downgrading from Usage Access to Accessibility).
+> **Important:** Both editions share the **exact same package name (`com.hzflow.coloros`) and signing key**. Existing users can **update directly in-place** (install the newer APK over your current copy — your saved rules and permissions stay intact). `v1.1.3` uses `versionCode=7` and `v1.0.2` uses `versionCode=5` (uninstall first only if downgrading from Usage Access to Accessibility).
 
-> **What's New in `v1.1.2` / `v1.0.2`**
-> - **Restricted Settings Setup Fix:** On Android 13–17 / ColorOS 17, App Info hides `⋮ → Allow restricted settings` until you first try to toggle **Usage Access** or **Accessibility** and hit the *"Restricted setting"* popup. Both editions now guide Step 1 → Step 2 in the correct order, display live `android:access_restricted_settings` status (`AppOpsManager`), auto-refresh on return from Settings, launch App Info with `FLAG_ACTIVITY_NEW_TASK`, and include a copyable ADB unlock fallback (`adb shell appops set com.hzflow.coloros ACCESS_RESTRICTED_SETTINGS allow`).
+> **What's New in `v1.1.3` / `v1.0.2`**
+> - **Restricted Settings Setup Fix:** Updated Usage Access Step 2 to remove the deep-link button and instruct the exact working ColorOS 17 path: **Settings → Apps → App management → search HzFlow → open it → More (⋮, top right) → Allow restricted settings** (plus live `android:access_restricted_settings` status and ADB unlock fallback: `adb shell appops set com.hzflow.coloros ACCESS_RESTRICTED_SETTINGS allow`).
 > - **Floating Window (ZoomWindow) 60 Hz Reset Fix** *(from `v1.1.1` / `v1.0.1`)*: Keeps/restores your overridden app's refresh rate after closing any floating window (unconfigured, 60 Hz, or 120 Hz).
 
 ---
@@ -78,8 +78,8 @@ Both editions ignore active keyboards (IMEs) and permission dialogs so refresh r
 
 ## How to Install (Non-Technical Guide)
 
-### Option A — Install `v1.1.2` Usage Access Edition *(Recommended)*
-1. Download [**`HzFlow-v1.1.2-UsageAccess.apk`**](https://github.com/Aadit-A/HzFlow-ColorOS17/releases/download/v1.1.2/HzFlow-v1.1.2-UsageAccess.apk) from the [`v1.1.2` GitHub Release](https://github.com/Aadit-A/HzFlow-ColorOS17/releases/tag/v1.1.2).
+### Option A — Install `v1.1.3` Usage Access Edition *(Recommended)*
+1. Download [**`HzFlow-v1.1.3-UsageAccess.apk`**](https://github.com/Aadit-A/HzFlow-ColorOS17/releases/download/v1.1.3/HzFlow-v1.1.3-UsageAccess.apk) from the [`v1.1.3` GitHub Release](https://github.com/Aadit-A/HzFlow-ColorOS17/releases/tag/v1.1.3).
 2. Tap the APK to install — **no need to turn off Google Play Protect**.
    *(If Play Protect shows a standard "Unrecognized app" prompt because it is a self-signed indie APK, tap **More details → Install anyway**. It will not trigger the "sensitive data" hard block.)*
 3. Open **HzFlow** → tap **Usage OFF** (or the gear icon).
@@ -243,14 +243,14 @@ No Gradle or Maven downloads required — both editions compile completely offli
    ```bash
    export ANDROID_HOME=/path/to/android-sdk
 
-   # Build v1.1.2 (Usage Access Edition - Recommended)
+   # Build v1.1.3 (Usage Access Edition - Recommended)
    cd v1.1.0-usage-access && chmod +x build.sh && ./build.sh
 
    # Build v1.0.2 (Accessibility Edition)
    cd v1.0.0-accessibility && chmod +x build.sh && ./build.sh
    ```
 3. Outputs:
-   - `v1.1.0-usage-access/build/HzFlow-v1.1.2-UsageAccess.apk`
+   - `v1.1.0-usage-access/build/HzFlow-v1.1.3-UsageAccess.apk`
    - `v1.0.0-accessibility/build/HzFlow-v1.0.2-Accessibility.apk`
    - Both scripts automatically verify the APK signature (`apksigner verify`) and run `tests/RateCatalogTest.java` (22 assertions).
 4. **Custom Release Signing Key** *(recommended for your own GitHub releases — keep your keystore backed up safely and never commit it)*:
